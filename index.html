@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Darkroom — on-device HEIC/HEVC converter</title>
+  <meta name="description" content="Convert HEIC/HEIF and HEVC files to Photoshop- and Premiere-ready formats. Runs entirely in your browser; nothing is uploaded." />
+
+  <!-- Cross-origin isolation for SharedArrayBuffer (ffmpeg.wasm multithread).
+       Must be same-origin; do not move to a CDN. Registers a SW + reloads once on first visit. -->
+  <script src="./mini-coi.js" scope="./"></script>
+
+  <!-- HEIC/HEIF image decode (libheif compiled to WASM). UMD global: heic2any -->
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+
+  <!-- Resolve bare specifiers used internally by @ffmpeg/ffmpeg -->
+  <script type="importmap">
+  {
+    "imports": {
+      "@ffmpeg/ffmpeg": "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js",
+      "@ffmpeg/util": "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <div class="brand__text">
+        <h1>Darkroom</h1>
+        <p>HEIC / HEVC → editor-ready, converted on your machine</p>
+      </div>
+    </div>
+    <div class="status" id="status" title="No file data leaves this page">
+      <span class="status__dot" aria-hidden="true"></span>
+      <span class="status__label" id="statusLabel">on-device</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="thesis">
+      <p>
+        Drop HEIC photos or HEVC clips below. They are decoded and re-encoded
+        <strong>inside this browser tab</strong> using WebAssembly. The file
+        bytes are never sent anywhere — no server, no account, no telemetry.
+      </p>
+    </section>
+
+    <section
+      class="drop"
+      id="drop"
+      tabindex="0"
+      role="button"
+      aria-label="Add files. Drag and drop, or press Enter to browse."
+    >
+      <input
+        id="picker"
+        type="file"
+        multiple
+        accept=".heic,.heif,.hevc,.h265,.265,.mov,.mp4,.m4v,image/heic,image/heif,video/*"
+        hidden
+      />
+      <div class="drop__inner">
+        <div class="drop__cue">Drop files, or click to browse</div>
+        <div class="drop__types">.heic · .heif · .hevc · .mov · .mp4</div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Output settings">
+      <div class="field">
+        <label for="imgTarget">Photos →</label>
+        <select id="imgTarget">
+          <option value="image/png" selected>PNG — lossless, native Photoshop</option>
+          <option value="image/jpeg">JPEG — smaller, lossy</option>
+        </select>
+      </div>
+
+      <div class="field" id="jpgQualityField" hidden>
+        <label for="jpgQuality">JPEG quality</label>
+        <input id="jpgQuality" type="range" min="0.5" max="1" step="0.05" value="0.92" />
+        <output id="jpgQualityOut">0.92</output>
+      </div>
+
+      <div class="field">
+        <label for="vidTarget">Video →</label>
+        <select id="vidTarget">
+          <option value="prores_hq" selected>ProRes 422 HQ — best Premiere/AE edit codec</option>
+          <option value="prores_4444">ProRes 4444 — alpha / max bit depth</option>
+          <option value="dnxhr_hq">DNxHR HQ — Avid intermediate, smaller</option>
+          <option value="h264">H.264 MP4 — compatibility / preview</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="queue" id="queue" aria-live="polite"></section>
+
+    <div class="queue-actions" id="queueActions" hidden>
+      <button class="btn btn--ghost" id="clearBtn" type="button">Clear finished</button>
+      <button class="btn" id="saveAllBtn" type="button">Save all</button>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <details>
+      <summary>How it works &amp; limits</summary>
+      <div class="foot__body">
+        <p>
+          Images use <code>libheif</code> (via heic2any). Video uses
+          <code>ffmpeg.wasm</code>; the ~32&nbsp;MB engine downloads only the
+          first time you convert a clip, then caches.
+        </p>
+        <ul>
+          <li>Browser canvas is 8-bit, so PNG/JPEG output is 8-bit. For 16-bit TIFF or HDR/gain-map preservation, use desktop ffmpeg or ImageMagick.</li>
+          <li>Video transcode is RAM- and CPU-bound. Large clips (&gt;~1&nbsp;GB) may exhaust browser memory — split them or use desktop ffmpeg.</li>
+          <li>Video requires cross-origin isolation. If the badge above does not read <em>on-device · isolated</em>, reload once to let the service worker take effect.</li>
+        </ul>
+        <p class="foot__priv">
+          Network is used only to fetch the open-source conversion engines from
+          jsDelivr (which sees your IP, never your files). Want zero third-party
+          calls? Vendor the libraries into the repo — see the README.
+        </p>
+      </div>
+    </details>
+    <a class="foot__src" id="repoLink" href="#" rel="noopener">source on github</a>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
