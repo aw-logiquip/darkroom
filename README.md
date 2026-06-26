@@ -8,7 +8,7 @@ File bytes never leave the browser tab. There is no backend, no upload, no
 account, no analytics. Decoding/encoding runs in WebAssembly on the user's
 machine.
 
-- **Images** — [`heic2any`](https://github.com/alexcorvi/heic2any) (libheif → WASM)
+- **Images** — [`heic-to`](https://github.com/hoppergee/heic-to) (current libheif → WASM; decodes iOS 18+ HEICs that the older `heic2any` rejected)
 - **Video** — [`ffmpeg.wasm`](https://github.com/ffmpegwasm/ffmpeg.wasm) (multithread core)
 - **Isolation** — [`mini-coi`](https://github.com/WebReflection/mini-coi) service worker, so `SharedArrayBuffer` works on GitHub Pages
 
@@ -38,7 +38,7 @@ The only network traffic is fetching the conversion engines from jsDelivr the
 first time. jsDelivr sees the requesting IP — never any file content. To
 eliminate even that:
 
-1. `npm i @ffmpeg/ffmpeg @ffmpeg/util @ffmpeg/core-mt heic2any`
+1. `npm i @ffmpeg/ffmpeg @ffmpeg/util @ffmpeg/core-mt heic-to`
 2. Copy the relevant `dist/` files into a local `vendor/` folder.
 3. Repoint the `<script>` tag, the import map, and the `core-mt` `base` URL in
    `app.js` at `./vendor/...`.
@@ -61,5 +61,5 @@ Everything then loads same-origin and the app makes zero third-party requests.
 ## License
 
 Your code is yours. Bundled/loaded dependencies retain their own licenses
-(heic2any MIT, ffmpeg.wasm MIT wrapper over LGPL/GPL core, mini-coi MIT).
+(heic-to MIT over libheif LGPL, ffmpeg.wasm MIT wrapper over LGPL/GPL core, mini-coi MIT).
 ProRes is an Apple format; check your own distribution obligations if relevant.

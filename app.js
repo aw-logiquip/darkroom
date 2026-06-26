@@ -1,5 +1,5 @@
 // Darkroom — fully client-side HEIC/HEVC converter.
-// No file data ever leaves the page. Images: heic2any (libheif WASM).
+// No file data ever leaves the page. Images: heic-to (current libheif, WASM).
 // Video: ffmpeg.wasm (loaded lazily on first video job).
 
 const $ = (sel) => document.querySelector(sel);
@@ -165,11 +165,12 @@ function markError(item, msg) {
   setMeta(item, "error", msg);
 }
 
-/* ---------- image pipeline (heic2any) ---------- */
+/* ---------- image pipeline (heic-to) ---------- */
 async function convertImage(item) {
   const toType = els.imgTarget.value;
   const quality = toType === "image/jpeg" ? parseFloat(els.jpgQuality.value) : undefined;
-  const out = await heic2any({ blob: item.file, toType, quality });
+  // heic-to returns a single Blob (the primary image); keep the array guard defensive.
+  const out = await HeicTo({ blob: item.file, type: toType, quality });
   const blobs = Array.isArray(out) ? out : [out];
   const ext = toType === "image/png" ? "png" : "jpg";
 

@@ -12,8 +12,15 @@
        Must be same-origin; do not move to a CDN. Registers a SW + reloads once on first visit. -->
   <script src="./mini-coi.js" scope="./"></script>
 
-  <!-- HEIC/HEIF image decode (libheif compiled to WASM). UMD global: heic2any -->
-  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <!-- HEIC/HEIF image decode (libheif 1.22.x compiled to WASM). IIFE global: HeicTo.
+       heic2any@0.0.4 is abandoned and bundles an old libheif that rejects newer
+       iPhone (iOS 18+) HEICs with "ERR_LIBHEIF format not supported"; heic-to tracks
+       current libheif. See README. -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/heic-to@1.5.2/dist/iife/heic-to.js"
+    integrity="sha384-cVm8gaWQ5+URpoh6ACKXpm8TuyoHkfIDDBkxvDoUdIZ18w8nV5en0lVQvWMwO/6S"
+    crossorigin="anonymous"
+  ></script>
 
   <!-- Resolve bare specifiers used internally by @ffmpeg/ffmpeg -->
   <script type="importmap">
@@ -112,7 +119,7 @@
       <summary>How it works &amp; limits</summary>
       <div class="foot__body">
         <p>
-          Images use <code>libheif</code> (via heic2any). Video uses
+          Images use <code>libheif</code> (via heic-to). Video uses
           <code>ffmpeg.wasm</code>; the ~32&nbsp;MB engine downloads only the
           first time you convert a clip, then caches.
         </p>
